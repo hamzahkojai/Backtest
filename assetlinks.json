@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.ujikajigold.twa",
+      "sha256_cert_fingerprints": [
+        "6A:17:9D:A4:FF:23:5C:D4:BF:53:B5:CE:84:62:FA:5B:30:65:54:71:52:AA:DB:DA:AF:E8:AC:B1:17:AE:5C:27",
+        "31:D9:8F:EE:36:32:FB:A0:7A:F8:1D:3C:63:4F:56:ED:7B:DA:16:57:E6:F7:75:18:CC:D6:C8:53:87:45:43:A3"
+      ]
+    }
+  }
+]

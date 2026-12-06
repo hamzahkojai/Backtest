@@ -1,0 +1,23 @@
+# Backtest Gold
+
+Replay & backtest GOLD (XAUUSD / GOLDmicro) guna data CSV dari MT4/MT5. Satu fail `index.html`, jalan sebagai PWA dan APK (TWA via PWABuilder).
+
+Live: https://ujikajigold.netlify.app
+
+## Ciri utama
+- Replay candle demi candle, M1 → D1, speed 1x–500x, undur (‹ / −10) dengan trade ikut sekali
+- Akaun backtest: modal $1–$10k+, leverage, margin, stop out, komisen
+- Market / Limit / Stop, lot tetap atau risk %, SL/TP, tarik garis SL/TP atas chart, BE, close ½ / semua / untung / rugi
+- Beza harian auto (|High 09:15 − High 10:15|, masa server) — keluar lepas candle 10:15 tutup, 3 mode
+- Tag setup setiap trade + stats ikut tag
+- Separator hari, EMA, garis level, pemilih tarikh
+- Stats: winrate, PF, expectancy, R, max DD, ikut arah / jam / hari / bulan / tag, export CSV
+- Tema: Glass (default), Apple, Magic
+
+## Deploy
+Netlify → Deploys → drag zip folder ni, atau sambung site Netlify ke repo ni (build command kosong, publish directory `/`).
+
+APK hanya perlu dibuat semula kalau tukar icon/nama. Guna `signing.keystore` yang sama (jangan commit keystore ke repo ni).
+
+## Format CSV
+`2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234` — MT4 History Center (F2) → Export. MT5 bertab dengan header `<DATE> <TIME>` pun boleh.
