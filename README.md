@@ -21,3 +21,17 @@ APK hanya perlu dibuat semula kalau tukar icon/nama. Guna `signing.keystore` yan
 
 ## Format CSV
 `2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234` — MT4 History Center (F2) → Export. MT5 bertab dengan header `<DATE> <TIME>` pun boleh.
+
+## APK (auto build)
+Setiap push ke `main`, GitHub Actions build APK dan letak dalam Releases.
+Download terus: https://github.com/hamzahkojai/Backtest/releases/latest/download/BacktestGold.apk
+
+Sekali je setup — Settings → Secrets and variables → Actions → New repository secret:
+| Nama | Isi |
+|---|---|
+| `KEYSTORE_B64` | isi fail KEYSTORE_B64.txt (keystore Gold Replay dalam base64) |
+| `KEYSTORE_PASSWORD` | Key store password dari signing-key-info.txt |
+| `KEY_ALIAS` | `my-key-alias` |
+| `KEY_PASSWORD` | Key password dari signing-key-info.txt |
+
+Tanpa secret, Actions masih build `BacktestGold-test.apk` (debug key — link bar akan nampak).

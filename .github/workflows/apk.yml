@@ -1,0 +1,79 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Kunci signing
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/ks.keystore"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret KEYSTORE_B64 belum ada - build APK test (debug key, link bar akan nampak)"
+          fi
+
+      - name: Build
+        env:
+          SIGNED: ${{ steps.key.outputs.signed }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          export VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))
+          export VERSION_NAME="15.${GITHUB_RUN_NUMBER}"
+          if [ "$SIGNED" = "true" ]; then
+            export KS_PATH="$RUNNER_TEMP/ks.keystore"
+            gradle -p android assembleRelease --no-daemon --stacktrace
+            cp android/app/build/outputs/apk/release/app-release.apk BacktestGold.apk
+          else
+            gradle -p android assembleDebug --no-daemon --stacktrace
+            cp android/app/build/outputs/apk/debug/app-debug.apk BacktestGold-test.apk
+          fi
+
+      - name: Fingerprint
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for f in BacktestGold*.apk; do
+            echo "### $f" >> "$GITHUB_STEP_SUMMARY"
+            "$BT/apksigner" verify --print-certs "$f" | grep -i "SHA-256" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          done
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Backtest Gold 15.${{ github.run_number }}${{ steps.key.outputs.signed != 'true' && ' (test)' || '' }}
+          files: BacktestGold*.apk
+          prerelease: ${{ steps.key.outputs.signed != 'true' }}
+          make_latest: ${{ steps.key.outputs.signed == 'true' && 'true' || 'false' }}
+          body: |
+            Download APK, buka dari Files, install.
+            Link tetap versi terbaru: https://github.com/${{ github.repository }}/releases/latest/download/BacktestGold.apk

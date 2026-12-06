@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+def env = System.getenv()
+def hasKey = env['KS_PATH'] != null && new File(env['KS_PATH']).exists()
+
+android {
+    namespace 'app.netlify.ujikajigold.twa'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.netlify.ujikajigold.twa'
+        minSdk 21
+        targetSdk 34
+        versionCode((env['VERSION_CODE'] ?: '100') as int)
+        versionName env['VERSION_NAME'] ?: '15'
+    }
+
+    signingConfigs {
+        if (hasKey) {
+            release {
+                storeFile file(env['KS_PATH'])
+                storePassword env['KS_PASS']
+                keyAlias env['KEY_ALIAS']
+                keyPassword env['KEY_PASS']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasKey) signingConfig signingConfigs.release
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}
