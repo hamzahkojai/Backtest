@@ -33,7 +33,16 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/ks.keystore"
+            CLEAN=$(printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=')
+            LEN=${#CLEAN}
+            echo "Panjang KEYSTORE_B64: $LEN aksara (patut 3632), mula: ${CLEAN:0:4} (patut MIIK)"
+            if ! printf '%s' "$CLEAN" | base64 -d > "$RUNNER_TEMP/ks.keystore" 2>/dev/null; then
+              echo "::error::KEYSTORE_B64 rosak/tak lengkap: $LEN aksara (patut 3632). Copy semula SEMUA isi KEYSTORE_B64.txt"
+              exit 1
+            fi
+            SUM=$(sha256sum "$RUNNER_TEMP/ks.keystore" | cut -c1-16)
+            echo "Keystore sha256: $SUM (patut b940f0f6ff4d9e1d)"
+            if [ "$SUM" != "b940f0f6ff4d9e1d" ]; then echo "::warning::Keystore bukan kunci Gold Replay asal ($SUM) - link bar mungkin keluar"; fi
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
