@@ -66,13 +66,15 @@ jobs:
               FOUND=$(printf '%s\n' "$ALIASES" | grep -i "PrivateKeyEntry" | cut -d, -f1 | tr '\n' ' ')
               echo "Keystore dibuka OK. Alias dalam keystore: $FOUND"
               if ! printf '%s\n' "$ALIASES" | grep -qi "^$KEY_ALIAS,"; then
-                echo "::error::KEY_ALIAS tak sama dengan alias dalam keystore (alias sebenar: $FOUND). Panjang KEY_ALIAS sekarang ${#KEY_ALIAS}"
-                exit 1
+                echo "::warning::KEY_ALIAS tak sama dengan alias dalam keystore (alias sebenar: $FOUND). Keluarkan APK unsigned."
+                SIGNED=false
               fi
             else
-              echo "::error::KEYSTORE_PASSWORD salah - keystore tak boleh dibuka (panjang password yang diisi: ${#KS_PASS} aksara)"
-              exit 1
+              echo "::warning::KEYSTORE_PASSWORD salah - keystore tak boleh dibuka (panjang yang diisi: ${#KS_PASS} aksara). Keluarkan APK unsigned."
+              SIGNED=false
             fi
+          fi
+          if [ "$SIGNED" = "true" ]; then
             if ! gradle -p android assembleRelease --no-daemon --stacktrace > build.log 2>&1; then
               tail -60 build.log
               MSG=$(grep -iE "wrong password|keystore|alias|Execution failed|What went wrong" -A2 build.log | head -8 | tr '\n' ' ' | cut -c1-600)
@@ -81,9 +83,11 @@ jobs:
             fi
             cp android/app/build/outputs/apk/release/app-release.apk BacktestGold.apk
           else
+            unset KS_PATH
             gradle -p android assembleRelease --no-daemon --stacktrace
             cp android/app/build/outputs/apk/release/app-release-unsigned.apk BacktestGold-unsigned.apk
           fi
+          echo "SIGNED_FINAL=$SIGNED" >> "$GITHUB_ENV"
 
       - name: Fingerprint
         run: |
@@ -98,10 +102,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Backtest Gold 15.${{ github.run_number }}${{ steps.key.outputs.signed != 'true' && ' (unsigned)' || '' }}
+          name: Backtest Gold 15.${{ github.run_number }}${{ env.SIGNED_FINAL != 'true' && ' (unsigned)' || '' }}
           files: BacktestGold*.apk
-          prerelease: ${{ steps.key.outputs.signed != 'true' }}
-          make_latest: ${{ steps.key.outputs.signed == 'true' && 'true' || 'false' }}
+          prerelease: ${{ env.SIGNED_FINAL != 'true' }}
+          make_latest: ${{ env.SIGNED_FINAL == 'true' && 'true' || 'false' }}
           body: |
             Download APK, buka dari Files, install.
             Link tetap versi terbaru: https://github.com/${{ github.repository }}/releases/latest/download/BacktestGold.apk
