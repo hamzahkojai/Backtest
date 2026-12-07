@@ -36,9 +36,10 @@ jobs:
             CLEAN=$(printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=')
             LEN=${#CLEAN}
             echo "Panjang KEYSTORE_B64: $LEN aksara (patut 3632), mula: ${CLEAN:0:4} (patut MIIK)"
-            if ! printf '%s' "$CLEAN" | base64 -d > "$RUNNER_TEMP/ks.keystore" 2>/dev/null; then
-              echo "::error::KEYSTORE_B64 rosak/tak lengkap: $LEN aksara (patut 3632). Copy semula SEMUA isi KEYSTORE_B64.txt"
-              exit 1
+            if [ "$LEN" -lt 1000 ] || ! printf '%s' "$CLEAN" | base64 -d > "$RUNNER_TEMP/ks.keystore" 2>/dev/null; then
+              echo "::warning::KEYSTORE_B64 rosak/tak lengkap ($LEN aksara, patut 3632) - keluarkan APK unsigned"
+              echo "signed=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
             SUM=$(sha256sum "$RUNNER_TEMP/ks.keystore" | cut -c1-16)
             echo "Keystore sha256: $SUM (patut b940f0f6ff4d9e1d)"
