@@ -63,14 +63,15 @@ jobs:
             gradle -p android assembleRelease --no-daemon --stacktrace
             cp android/app/build/outputs/apk/release/app-release.apk BacktestGold.apk
           else
-            gradle -p android assembleDebug --no-daemon --stacktrace
-            cp android/app/build/outputs/apk/debug/app-debug.apk BacktestGold-test.apk
+            gradle -p android assembleRelease --no-daemon --stacktrace
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk BacktestGold-unsigned.apk
           fi
 
       - name: Fingerprint
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          for f in BacktestGold*.apk; do
+          for f in BacktestGold.apk; do
+            [ -f "$f" ] || continue
             echo "### $f" >> "$GITHUB_STEP_SUMMARY"
             "$BT/apksigner" verify --print-certs "$f" | grep -i "SHA-256" | tee -a "$GITHUB_STEP_SUMMARY" || true
           done
@@ -79,7 +80,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Backtest Gold 15.${{ github.run_number }}${{ steps.key.outputs.signed != 'true' && ' (test)' || '' }}
+          name: Backtest Gold 15.${{ github.run_number }}${{ steps.key.outputs.signed != 'true' && ' (unsigned)' || '' }}
           files: BacktestGold*.apk
           prerelease: ${{ steps.key.outputs.signed != 'true' }}
           make_latest: ${{ steps.key.outputs.signed == 'true' && 'true' || 'false' }}
