@@ -411,8 +411,8 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 <div class="quick" id="quick" hidden><span id="quickTxt"></span><button id="quickClose">Close semua</button></div>
 
 <div class="sltp">
-  <label class="fld"><span>SL $</span><input type="number" id="sl" value="3" step="0.1" min="0" inputmode="decimal"></label>
-  <label class="fld"><span>TP $</span><input type="number" id="tp" value="6" step="0.1" min="0" inputmode="decimal"></label>
+  <label class="fld"><span>SL $</span><input type="number" id="sl" value="3" step="0.1" min="0" inputmode="decimal" enterkeyhint="done"></label>
+  <label class="fld"><span>TP $</span><input type="number" id="tp" value="6" step="0.1" min="0" inputmode="decimal" enterkeyhint="done"></label>
   <div class="pv num" id="previewMini"></div>
 </div>
 
@@ -546,7 +546,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <div class="sec">Sesi</div>
   <button class="blk danger" id="resetBtn">Reset sesi</button>
-  <div class="ver">Backtest Gold v16</div>
+  <div class="ver">Backtest Gold v16.1</div>
   <p class="note">MT4: F2 → pilih symbol &amp; TF → Export. Contoh: <span class="num">2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234</span>. MT5 bertab pun boleh. Data &amp; sesi disimpan dalam phone ni — buka balik, sambung tempat sama.</p>
 </section>
 
@@ -944,7 +944,9 @@ $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
     toast(`${a.length.toLocaleString()} candle dimuatkan — tengok Semakan data`)};
   rd.readAsText(f)};
 
-function fast(id,fn){const el=$(id);let lastPD=0;el.addEventListener('pointerdown',e=>{if(e.button>0||el.disabled)return;e.preventDefault();lastPD=performance.now();fn(e)});
+function blurInputs(){const a=document.activeElement;if(a&&a!==document.body&&a.matches('input,select,textarea'))a.blur()}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('input,select,textarea,.fld,.spdpop,.sheet'))blurInputs()},{capture:true});
+function fast(id,fn){const el=$(id);let lastPD=0;el.addEventListener('pointerdown',e=>{if(e.button>0||el.disabled)return;e.preventDefault();blurInputs();lastPD=performance.now();fn(e)});
   el.addEventListener('click',e=>{if(performance.now()-lastPD<800)return;fn(e)})}
 fast('playBtn',play);
 fast('nextBtn',()=>{stop();const r=step();if(r.ev)toast('Order kena')});
@@ -1221,7 +1223,7 @@ const lotStep=d=>{const r=$('lmode').value==='risk',st=r?0.25:0.01,mn=r?0.25:0.0
 $('lotMinus').onclick=()=>lotStep(-1);$('lotPlus').onclick=()=>lotStep(1);
 const updSkip=()=>{$('skipLbl').textContent=$('skipTime').value||'--:--';ls.set('skipTime',$('skipTime').value)};
 {const v=ls.get('skipTime',null);if(v)$('skipTime').value=v}updSkip();$('skipTime').addEventListener('change',updSkip);
-for(const k of ['sl','tp','lots'])$(k).addEventListener('focus',e=>setTimeout(()=>e.target.select(),0));
+for(const k of ['sl','tp','lots']){$(k).addEventListener('focus',e=>setTimeout(()=>e.target.select(),0));$(k).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}})}
 
 /* ---------- install (PWA) ---------- */
 let deferred=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;

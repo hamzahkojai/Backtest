@@ -1,4 +1,4 @@
-const C='backtestgold-v16';
+const C='backtestgold-v16b';
 const LIB='./lightweight-charts.js';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png',LIB];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
