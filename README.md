@@ -2,7 +2,7 @@
 
 Replay & backtest GOLD (XAUUSD / GOLDmicro) guna data CSV dari MT4/MT5. Satu fail `index.html`, jalan sebagai PWA dan APK (TWA via PWABuilder).
 
-Live: https://ujikajigold.netlify.app
+**Install app:** buka https://hamzahkojai.github.io/Backtest/ dalam Chrome → tekan Install. App penuh skrin, offline, update sendiri setiap kali repo ni dikemaskini.
 
 ## Ciri utama
 - Replay candle demi candle, M1 → D1, speed 1x–500x, undur (‹ / −10) dengan trade ikut sekali
@@ -15,7 +15,7 @@ Live: https://ujikajigold.netlify.app
 - Tema: Glass (default), Apple, Magic
 
 ## Deploy
-Netlify → Deploys → drag zip folder ni, atau sambung site Netlify ke repo ni (build command kosong, publish directory `/`).
+GitHub Pages (branch `gh-pages`, root). Setiap push ke `main` dicerminkan ke `gh-pages`.
 
 APK hanya perlu dibuat semula kalau tukar icon/nama. Guna `signing.keystore` yang sama (jangan commit keystore ke repo ni).
 

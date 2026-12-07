@@ -546,13 +546,13 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <div class="sec">Sesi</div>
   <button class="blk danger" id="resetBtn">Reset sesi</button>
-  <div class="ver">Backtest Gold v15</div>
+  <div class="ver">Backtest Gold v16</div>
   <p class="note">MT4: F2 → pilih symbol &amp; TF → Export. Contoh: <span class="num">2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234</span>. MT5 bertab pun boleh. Data &amp; sesi disimpan dalam phone ni — buka balik, sambung tempat sama.</p>
 </section>
 
 <div class="toast" id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="lightweight-charts.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1234,8 +1234,8 @@ function renderDiag(){
   $('installBtn').className='blk'+(deferred?' gold':'');$('installTop').hidden=!deferred||D.standalone;
   let h='';
   if(D.standalone)h='App dah install. Buka dari icon kat home screen.';
-  else if(!D.https)h='Kena buka guna link https Netlify (bukan dari fail / claude.ai).';
-  else if(D.manifest===false)h='manifest.webmanifest tak jumpa. Upload balik zip — pastikan index.html, manifest.webmanifest, sw.js & 2 icon berada terus kat root, bukan dalam folder.';
+  else if(!D.https)h='Buka hamzahkojai.github.io/Backtest dalam Chrome, bukan dari fail / claude.ai.';
+  else if(D.manifest===false)h='manifest.webmanifest tak jumpa. Reload page sekali lagi.';
   else if(D.sw===false)h='Service worker gagal. Pastikan sw.js ada kat root site, lepas tu reload page 2 kali.';
   else if(!deferred)h='Kalau butang emas tak keluar: guna app sekejap (tap-tap ~30 saat), reload sekali. Atau Chrome ⋮ → "Add to home screen" / "Install app", atau ⋮ → Share… → "Add to Home screen". Samsung Internet: ☰ → Add page to → Home screen.';
   $('installHint').textContent=h}
