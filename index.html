@@ -50,7 +50,22 @@ input{user-select:text;-webkit-user-select:text}
 .acct b{display:block;font-size:12.5px;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .aline{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:var(--mute);margin-top:4px;padding:0 2px}.aline b{color:var(--ink);font-weight:600}
 #sep{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.drawbtn{position:absolute;top:6px;right:68px;z-index:3;min-height:30px;font-size:12px;padding:0 10px;border-radius:99px;background:#161b22cc}
+.chipr{position:absolute;top:6px;right:68px;z-index:3;display:flex;gap:6px}
+.selbtn{min-height:30px;min-width:34px;font-size:15px;padding:0 9px;border-radius:99px;background:#161b22cc;line-height:1}
+.selbtn.on{background:#2f7bff;color:#fff;border-color:#2f7bff}
+body.glass .selbtn{background:rgba(24,28,44,.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.glass .selbtn.on{background:linear-gradient(180deg,#5b9bff,#2f6bff)!important;color:#fff}
+body.apple .selbtn{background:rgba(44,44,46,.72);color:#fff}
+body.apple .selbtn.on{background:#0a84ff}
+.selbar{flex:none;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:6px 10px 0}
+.selbar[hidden]{display:none}
+.selbar button{min-height:42px;font-size:14px;padding:0 12px;border-radius:14px}
+.selbar .go{background:linear-gradient(180deg,#5b9bff,#2f6bff);color:#fff;border-color:#2f6bff;font-weight:700}
+.selbar .go.warn{background:linear-gradient(180deg,#ff6b7f,#d9334f);border-color:#d9334f}
+.selinfo{min-width:0;font-size:12px;line-height:1.3;color:#9aa4b2}
+.selinfo b{display:block;color:#fff;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrl[hidden]{display:none}
+.drawbtn{min-height:30px;font-size:12px;padding:0 10px;border-radius:99px;background:#161b22cc}
 .drawbtn.on{background:#b388ff;color:#120a1f;border-color:#b388ff}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.presets button{min-height:40px;font-size:14px;padding:0}.presets button.on{background:var(--gold);color:#14110a;border-color:var(--gold)}
 .big{font-size:22px!important;font-weight:700;text-align:right}
@@ -366,7 +381,7 @@ body.glass .chk input[type=checkbox]::after{background:radial-gradient(circle at
 body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0b2cb1,#3781fc);border-color:rgba(159,196,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 16px -4px rgba(55,129,252,.9)}
 @media(prefers-reduced-transparency:reduce){body.glass .tabs,body.glass .sheet,body.glass .toast,body.glass .spdpop,body.glass .drawbtn{background:#141826!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* new bits */
-.newstag{position:absolute;left:8px;top:6px;z-index:3;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;color:#ffd2b0;background:rgba(255,120,40,.16);border:1px solid rgba(255,140,60,.4);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.newstag{position:absolute;left:8px;top:6px;z-index:3;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;color:#ffd2b0;background:rgba(255,120,40,.16);border:1px solid rgba(255,140,60,.4);max-width:calc(100% - 200px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .newstag.now{background:rgba(255,77,109,.25);border-color:rgba(255,77,109,.6);color:#fff}
 .bezachip{flex:none;min-height:28px;padding:0 10px;font-size:12px;border-radius:999px;font-weight:700;color:#ffd77a;white-space:nowrap}
 .bezachip.wait{color:var(--mute);font-weight:600}
@@ -391,7 +406,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
   <div class="acctw" id="acctWrap" role="button" aria-label="Akaun"><div class="acct" id="acct"></div><div class="aline num" id="aline"></div></div>
 </div>
 
-<div class="fig"><div class="sample" id="sampleTag" hidden>DATA SAMPEL — upload CSV kat tab Lagi</div><div class="newstag num" id="newsTag" hidden></div><div id="chart"></div><canvas id="sep"></canvas><button class="drawbtn" id="drawBtn">✎ Garis</button><div class="dragtip num" id="dragTip" hidden></div>
+<div class="fig"><div class="sample" id="sampleTag" hidden>DATA SAMPEL — upload CSV kat tab Lagi</div><div class="newstag num" id="newsTag" hidden></div><div id="chart"></div><canvas id="sep"></canvas><div class="chipr"><button class="selbtn" id="selBtn" aria-label="Pilih bar (replay dari mana-mana)">✂</button><button class="drawbtn" id="drawBtn">✎ Garis</button></div><div class="dragtip num" id="dragTip" hidden></div>
 <div class="hello" id="hello" hidden><div class="hcard"><h3>Mula backtest</h3><p>Upload CSV dari MT4/MT5 (F2 → History Center → Export). Data &amp; trade disimpan dalam phone ni je.</p><button class="gold" id="helloUp">Upload CSV</button><button id="helloSkip">Cuba data sampel dulu</button></div></div></div>
 
 <div class="ctrl">
@@ -403,6 +418,11 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
   <button id="nextDay">Esok</button>
   <button id="skipBtn"><span id="skipLbl">09:15</span></button>
   <button id="spdBtn" aria-label="Kelajuan"><span id="spdLbl">10x</span></button>
+</div>
+<div class="selbar" id="selBar" hidden>
+  <button id="selX" aria-label="Batal">✕</button>
+  <div class="selinfo"><span id="selHint">Tap chart untuk pilih bar</span><b class="num" id="selTxt">—</b></div>
+  <button class="go" id="selGo">▶ Mula sini</button>
 </div>
 <div class="spdpop" id="spdPop" hidden>
   <div class="spdhd"><b>Kelajuan replay</b><span class="num" id="spdVal">10x · 10 candle/saat</span></div>
@@ -487,6 +507,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
   </div>
   <p class="note num" id="dInfo"></p>
   <button class="gold blk" id="dGo">Pergi</button>
+  <button class="blk" id="dSel" style="margin-top:8px">✂ Pilih bar terus atas chart</button>
   <div class="warn" id="dWarn" hidden><span id="dWarnTxt"></span><button class="danger" id="dForce">Close semua &amp; pergi</button></div>
   <div class="sec">Lompat cepat</div>
   <div class="jumps">
@@ -554,7 +575,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <div class="sec">Sesi</div>
   <button class="blk danger" id="resetBtn">Reset sesi</button>
-  <div class="ver">Backtest Gold v17</div>
+  <div class="ver">Backtest Gold v18</div>
   <p class="note">MT4: F2 → pilih symbol &amp; TF → Export. Contoh: <span class="num">2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234</span>. MT5 bertab pun boleh. Data &amp; sesi disimpan dalam phone ni — buka balik, sambung tempat sama.</p>
 </section>
 
@@ -919,7 +940,7 @@ function save(){snap();if(isSample||!bars.length)return;
 
 function resetSession(){for(const id in lines)clearLines(id);lines={};open=[];pend=[];closed=[];seq=0;renderFull();resetSnaps()}
 
-function setStart(i){stop();idx=Math.max(1,Math.min(bars.length-1,i));series.setData(bars.slice(0,idx+1));emaData();reqSep();
+function setStart(i){stop();if(selMode)exitSel(true);idx=Math.max(1,Math.min(bars.length-1,i));series.setData(bars.slice(0,idx+1));emaData();reqSep();
   chart.timeScale().setVisibleLogicalRange({from:idx-100,to:idx+10});drawMarkers();renderAll()}
 
 function build(keepTime){
@@ -984,7 +1005,7 @@ for(const k of ['bal','cs','spr','lev','comm','so'])$(k).addEventListener('chang
   if(k==='cs'||k==='comm')invalidateRC(),closed.forEach(t=>{t.comm=num('comm')*t.lots;t.pl=(t.exit-t.entry)*(t.side==='BUY'?1:-1)*t.lots*num('cs')-t.comm});
   if(k==='bal')markPreset();renderFull();save()});
 const hit=el=>{el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');vib(15)};
-fast('buyBtn',()=>{hit($('buyBtn'));marketOrder('BUY')});fast('sellBtn',()=>{hit($('sellBtn'));marketOrder('SELL')});
+fast('buyBtn',()=>{if(selMode)exitSel();hit($('buyBtn'));marketOrder('BUY')});fast('sellBtn',()=>{if(selMode)exitSel();hit($('sellBtn'));marketOrder('SELL')});
 fast('quickClose',closeAllNow);
 
 $('positions').onclick=$('pendings').onclick=e=>{const btn=e.target.closest('button[data-a]');if(!btn)return;const id=+btn.dataset.id,a=btn.dataset.a;
@@ -1047,7 +1068,7 @@ function drawSep(){
   const ts=chart.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;
   let pw=W;try{pw=W-chart.priceScale('right').width()}catch(e){}
   let ph=H;try{ph=H-ts.height()}catch(e){}
-  const a=Math.max(1,Math.floor(lr.from)),z=Math.min(idx,Math.ceil(lr.to));
+  const a=Math.max(1,Math.floor(lr.from)),z=Math.min(selMode?bars.length-1:idx,Math.ceil(lr.to));
   const dk=t=>Math.floor(t/86400);let lastLbl=-1e9;
   sctx.font='600 11px Archivo, system-ui, sans-serif';sctx.textBaseline='middle';
   if($('sepOn').checked)for(let i=a;i<=z;i++){
@@ -1061,7 +1082,7 @@ function drawSep(){
       const tw=sctx.measureText(lbl).width+10,y=ph-14,lx=Math.min(x+4,pw-tw-2);
       sctx.fillStyle=wk?'#d9aa3c':'rgba(30,26,18,.92)';sctx.beginPath();sctx.roundRect?sctx.roundRect(lx,y-9,tw,18,9):sctx.rect(lx,y-9,tw,18);sctx.fill();
       sctx.fillStyle=wk?'#14110a':'#e9c46a';sctx.fillText(lbl,lx+5,y);lastLbl=x}}
-  drawNews(ts,pw,ph,a,z)}
+  drawNews(ts,pw,ph,a,z);if(selMode)drawSel(ts,pw,ph)}
 chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);
 const sepRO=new ResizeObserver(reqSep);sepRO.observe(sepC);
 $('sepOn').addEventListener('change',()=>{ls.set('sepOn',$('sepOn').checked);reqSep()});
@@ -1075,7 +1096,7 @@ function drawLevels(){lvlLines.forEach(l=>{try{series.removePriceLine(l)}catch(e
   $('levels').innerHTML=levels.length?levels.map((p,i)=>`<div class="lvl"><span class="num" style="color:#b388ff">${fmt(p)}</span><button data-l="${i}">Buang</button></div>`).join('')+'<div class="lvl"><span></span><button data-l="all" class="danger">Buang semua</button></div>':'<div class="empty">Takde garis lagi.</div>'}
 $('levels').onclick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;if(b.dataset.l==='all')levels=[];else levels.splice(+b.dataset.l,1);ls.set('levels',levels);drawLevels()};
 $('drawBtn').onclick=()=>{drawMode=!drawMode;$('drawBtn').classList.toggle('on',drawMode);$('drawBtn').textContent=drawMode?'Tap harga…':'✎ Garis'};
-chart.subscribeClick(pr=>{if(!drawMode||!pr||!pr.point)return;const p=series.coordinateToPrice(pr.point.y);if(p==null)return;
+chart.subscribeClick(pr=>{if(selMode){selClick(pr);return}if(!drawMode||!pr||!pr.point)return;const p=series.coordinateToPrice(pr.point.y);if(p==null)return;
   levels.push(r2(p));ls.set('levels',levels);drawLevels();drawMode=false;$('drawBtn').classList.remove('on');$('drawBtn').textContent='✎ Garis';toast('Garis @ '+fmt(p))});
 drawLevels();
 
@@ -1183,7 +1204,7 @@ $('tagIn').addEventListener('change',()=>{const v=$('tagIn').value.trim().slice(
 /* ---------- drag SL/TP & pending lines on chart ---------- */
 const chartEl=$('chart');let drag=null;
 function dragTip(y,txt){const t=$('dragTip');t.hidden=false;t.style.top=y+'px';t.textContent=txt}
-chartEl.addEventListener('pointerdown',e=>{if(drawMode||!bars.length||e.button>0)return;const r=chartEl.getBoundingClientRect(),y=e.clientY-r.top;let best=null,bd=20;
+chartEl.addEventListener('pointerdown',e=>{if(drawMode||selMode||!bars.length||e.button>0)return;const r=chartEl.getBoundingClientRect(),y=e.clientY-r.top;let best=null,bd=20;
   for(const p of open){const L=lines[p.id];if(!L)continue;for(const k of ['sl','tp']){if(!L[k]||!p[k])continue;const cy=series.priceToCoordinate(p[k]);if(cy==null)continue;const d=Math.abs(cy-y);if(d<bd){bd=d;best={p,k,line:L[k],orig:p[k],val:p[k]}}}}
   for(const o of pend){const L=lines[o.id];if(!L||!L.pend)continue;const cy=series.priceToCoordinate(o.price);if(cy==null)continue;const d=Math.abs(cy-y);if(d<bd){bd=d;best={p:o,k:'price',line:L.pend,orig:o.price,val:o.price,pend:true}}}
   if(!best)return;stop();drag=best;chart.applyOptions({handleScroll:false,handleScale:false});try{chartEl.setPointerCapture(e.pointerId)}catch(_){}
@@ -1236,9 +1257,9 @@ let nextNewsItem=null;
 function renderNextNews(){const el=$('newsTag');if(!news.length||!$('newsOn').checked||!bars.length){if(!el.hidden){el.hidden=true;newsTxt=''}return}
   const off=num('tzo')*3600,tf=(+$('tf').value||baseTf)*60,b=cur(),st=b.time-off,end=st+tf;
   let i=newsLB(st),n=news[i],t='',now=false;
-  if(n&&n.t<end){now=true;t=`Berita SEKARANG · ${shortNews(n.ev)}`}
+  if(n&&n.t<end){now=true;t=`SEKARANG · ${shortNews(n.ev)}`}
   else{if(n&&n.t<end+86400){const d=n.t-end,h=Math.floor(d/3600),mi=Math.round(d%3600/60);const tm=new Date((n.t+off)*1000).toISOString().slice(11,16);
-      t=`Berita ${tm} · ${shortNews(n.ev)} · ${d<=0?'candle seterusnya':(h?h+'j ':'')+mi+'m'}`}else n=null}
+      t=`${tm} · ${d<=0?'candle seterusnya':(h?h+'j ':'')+mi+'m'} · ${shortNews(n.ev)}`}else n=null}
   nextNewsItem=n;
   if(t!==newsTxt){newsTxt=t;el.hidden=!t;el.textContent=t;el.classList.toggle('now',now)}}
 $('newsTag').onclick=()=>{const n=nextNewsItem;if(!n)return;const b=cur(),off=num('tzo')*3600,passed=n.t<=b.time-off;
@@ -1274,6 +1295,38 @@ async function syncFeed(manual){
     if(manual)toast(msg==='404'?'Belum ada data GoldFeed dalam repo':'Gagal muat data GoldFeed')}
   finally{feedBusy=false}}
 $('feedBtn').onclick=()=>syncFeed(true);
+
+
+/* ---------- Pilih bar (macam Bar Replay TradingView) ---------- */
+var selMode=false,selI=0,ghost=null,selArm=false,selView=null;
+function selLabel(i){const b=bars[i];if(!b)return'—';const d=new Date(b.time*1000);return `${DOW[d.getUTCDay()]} ${p2(d.getUTCDate())}/${p2(d.getUTCMonth()+1)}/${String(d.getUTCFullYear()).slice(2)} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`}
+function selRender(){const busy=open.length+pend.length;$('selTxt').textContent=selLabel(selI)+(selI===idx?' (sekarang)':'');
+  $('selGo').classList.toggle('warn',selArm);$('selGo').textContent=selArm?'Tutup & mula':'▶ Mula sini';
+  $('selHint').textContent=selArm?`${busy} posisi/pending akan ditutup`:'Tap chart untuk pilih bar';reqSep()}
+function enterSel(){if(!bars.length)return;stop();if(drawMode)$('drawBtn').click();closeSheet();$('spdPop').hidden=true;
+  selMode=true;selI=idx;selArm=false;selView=chart.timeScale().getVisibleLogicalRange();
+  if(!ghost)ghost=chart.addCandlestickSeries({upColor:'rgba(31,157,107,.38)',downColor:'rgba(217,67,59,.38)',borderVisible:false,wickUpColor:'rgba(31,157,107,.38)',wickDownColor:'rgba(217,67,59,.38)',priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'price',precision:2,minMove:.01}});
+  ghost.setData(bars.slice(idx+1));if(selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}
+  document.querySelector('.ctrl').hidden=true;$('selBar').hidden=false;$('selBtn').classList.add('on');selRender();vib(10)}
+function exitSel(silent){if(!selMode)return;selMode=false;selArm=false;if(ghost)ghost.setData([]);
+  document.querySelector('.ctrl').hidden=false;$('selBar').hidden=true;$('selBtn').classList.remove('on');
+  if(!silent&&selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}reqSep()}
+function selClick(pr){if(!pr||!pr.point)return;const lg=chart.timeScale().coordinateToLogical(pr.point.x);if(lg==null)return;
+  selI=Math.max(1,Math.min(bars.length-1,Math.round(lg)));selArm=false;vib(8);selRender()}
+function selGo(){if(selI===idx){exitSel();return}
+  if((open.length||pend.length)&&!selArm){selArm=true;vib([20,40,20]);selRender();return}
+  const t=bars[selI].time;exitSel(true);goTime(t,true)}
+function drawSel(ts,pw,ph){const x0=ts.logicalToCoordinate(selI);if(x0==null)return;const x=Math.round(x0)+.5;
+  if(x<pw){sctx.fillStyle='rgba(47,123,255,.07)';sctx.fillRect(Math.max(0,x),0,pw-Math.max(0,x),ph)}
+  if(x<-2||x>pw+2)return;
+  sctx.save();sctx.strokeStyle='#2f7bff';sctx.lineWidth=2;sctx.setLineDash([]);sctx.beginPath();sctx.moveTo(x,0);sctx.lineTo(x,ph);sctx.stroke();
+  sctx.font='15px system-ui, sans-serif';sctx.fillStyle='#cfe0ff';sctx.textAlign='center';sctx.fillText('✂',x,ph*0.42);sctx.textAlign='left';
+  sctx.font='700 11px Archivo, system-ui, sans-serif';const lbl='Re: '+selLabel(selI),tw=sctx.measureText(lbl).width+12,lx=Math.max(2,Math.min(x-tw/2,pw-tw-2)),y=ph-14;
+  sctx.fillStyle='#2f7bff';sctx.beginPath();sctx.roundRect?sctx.roundRect(lx,y-10,tw,20,6):sctx.rect(lx,y-10,tw,20);sctx.fill();
+  sctx.fillStyle='#fff';sctx.fillText(lbl,lx+6,y);sctx.restore()}
+$('selBtn').onclick=()=>selMode?exitSel():enterSel();
+$('dSel').onclick=enterSel;
+$('selX').onclick=()=>exitSel();$('selGo').onclick=selGo;
 
 /* ---------- app shell ---------- */
 const tabsEl=$('tabs');const setTabsH=()=>root.style.setProperty('--tabsH',tabsEl.offsetHeight+'px');setTabsH();const tabRO=new ResizeObserver(setTabsH);tabRO.observe(tabsEl);
@@ -1345,7 +1398,7 @@ function setUiStyle(v){v=['glass','apple','magic'].includes(v)?v:'glass';documen
   for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl']){const el=$(id);if(el)el._fl=null}requestAnimationFrame(()=>{for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl'])fitEl($(id))})}
 $('uiStyle').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){setUiStyle(b.dataset.v);requestAnimationFrame(setTabsH)}};
 setUiStyle(ls.get('uiStyle2','glass'));renderTags();
-if(location.protocol==='file:')window.__bz={get open(){return open},get closed(){return closed},series};
+if(location.protocol==='file:'||location.hostname==='localhost')window.__bz={get open(){return open},get closed(){return closed},get idx(){return idx},get pend(){return pend},series};
 /* ---------- boot ---------- */
 if(!ls.get('setupDone',false))setTimeout(()=>openSheet('sAcct'),600);
 if($('lmode').value==='risk')$('lotLbl').textContent='Risk %';
