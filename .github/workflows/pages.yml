@@ -18,6 +18,7 @@ jobs:
           mkdir -p /tmp/site
           cp index.html manifest.webmanifest sw.js lightweight-charts.js icon-*.png /tmp/site/
           touch /tmp/site/.nojekyll
+          zip -q -r /tmp/site/GoldFeedSync.zip goldfeed-sync
           cd /tmp/site
           git init -q -b gh-pages
           git config user.name "github-actions"

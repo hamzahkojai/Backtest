@@ -43,5 +43,5 @@ App tarik dari `https://raw.githubusercontent.com/hamzahkojai/Backtest/data/` bi
 
 Pasang kat laptop (sekali):
 1. Buat token: https://github.com/settings/personal-access-tokens/new → Repository access: Only select repositories → **Backtest** → Permissions → Repository → **Contents: Read and write** → Generate.
-2. Copy folder `goldfeed-sync` ke `C:\GoldFeedSync`, klik dua kali `SETUP.bat`, paste token.
+2. Download https://hamzahkojai.github.io/Backtest/GoldFeedSync.zip, extract ke `C:\GoldFeedSync`, klik dua kali `SETUP.bat`, paste token.
 3. Siap. Log dalam `goldsync.log`. Hantar manual: `HANTAR-SEKARANG.bat`.
