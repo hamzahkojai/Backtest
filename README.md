@@ -35,3 +35,13 @@ Sekali je setup — Settings → Secrets and variables → Actions → New repos
 | `KEY_PASSWORD` | Key password dari signing-key-info.txt |
 
 Tanpa secret, Actions masih build `BacktestGold-test.apk` (debug key — link bar akan nampak).
+
+## Data GoldFeed auto (dari laptop MT5)
+EA `GoldFeed.mq5` tulis `GOLDmicro_M15_ohlc.csv`, `GOLDmicro_news.csv`, `GOLDmicro_feed.json` dalam `MQL5\Files`.
+Folder `goldfeed-sync/` hantar fail-fail tu (dimampatkan .gz) ke branch `data` setiap jam — satu commit je, repo tak membengkak.
+App tarik dari `https://raw.githubusercontent.com/hamzahkojai/Backtest/data/` bila dibuka.
+
+Pasang kat laptop (sekali):
+1. Buat token: https://github.com/settings/personal-access-tokens/new → Repository access: Only select repositories → **Backtest** → Permissions → Repository → **Contents: Read and write** → Generate.
+2. Copy folder `goldfeed-sync` ke `C:\GoldFeedSync`, klik dua kali `SETUP.bat`, paste token.
+3. Siap. Log dalam `goldsync.log`. Hantar manual: `HANTAR-SEKARANG.bat`.

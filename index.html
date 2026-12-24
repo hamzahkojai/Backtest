@@ -366,6 +366,8 @@ body.glass .chk input[type=checkbox]::after{background:radial-gradient(circle at
 body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0b2cb1,#3781fc);border-color:rgba(159,196,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 16px -4px rgba(55,129,252,.9)}
 @media(prefers-reduced-transparency:reduce){body.glass .tabs,body.glass .sheet,body.glass .toast,body.glass .spdpop,body.glass .drawbtn{background:#141826!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* new bits */
+.newstag{position:absolute;left:8px;top:6px;z-index:3;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;color:#ffd2b0;background:rgba(255,120,40,.16);border:1px solid rgba(255,140,60,.4);max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.newstag.now{background:rgba(255,77,109,.25);border-color:rgba(255,77,109,.6);color:#fff}
 .bezachip{flex:none;min-height:28px;padding:0 10px;font-size:12px;border-radius:999px;font-weight:700;color:#ffd77a;white-space:nowrap}
 .bezachip.wait{color:var(--mute);font-weight:600}
 .dragtip{position:absolute;left:10px;z-index:4;pointer-events:none;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:rgba(20,24,40,.82);border:1px solid rgba(255,255,255,.18);transform:translateY(-50%);white-space:nowrap}
@@ -389,7 +391,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
   <div class="acctw" id="acctWrap" role="button" aria-label="Akaun"><div class="acct" id="acct"></div><div class="aline num" id="aline"></div></div>
 </div>
 
-<div class="fig"><div class="sample" id="sampleTag" hidden>DATA SAMPEL — upload CSV kat tab Lagi</div><div id="chart"></div><canvas id="sep"></canvas><button class="drawbtn" id="drawBtn">✎ Garis</button><div class="dragtip num" id="dragTip" hidden></div>
+<div class="fig"><div class="sample" id="sampleTag" hidden>DATA SAMPEL — upload CSV kat tab Lagi</div><div class="newstag num" id="newsTag" hidden></div><div id="chart"></div><canvas id="sep"></canvas><button class="drawbtn" id="drawBtn">✎ Garis</button><div class="dragtip num" id="dragTip" hidden></div>
 <div class="hello" id="hello" hidden><div class="hcard"><h3>Mula backtest</h3><p>Upload CSV dari MT4/MT5 (F2 → History Center → Export). Data &amp; trade disimpan dalam phone ni je.</p><button class="gold" id="helloUp">Upload CSV</button><button id="helloSkip">Cuba data sampel dulu</button></div></div></div>
 
 <div class="ctrl">
@@ -509,7 +511,12 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 </section>
 
 <section class="sheet" id="sMore"><div class="grab"></div><div class="sh"><h2>Lagi</h2><button class="x" data-x>✕</button></div>
-  <button class="gold blk" id="loadBtn">Upload CSV dari MT4</button>
+  <div class="sec" style="margin-top:4px">Data GoldFeed (auto dari laptop)</div>
+  <button class="gold blk" id="feedBtn">Muat data GoldFeed terkini</button>
+  <p class="note" id="feedStatus">Belum semak.</p>
+  <label class="chk"><input type="checkbox" id="feedOn" checked> Auto muat bila buka app</label>
+  <label class="chk"><input type="checkbox" id="newsOn" checked> Berita USD atas chart</label>
+  <button class="blk" id="loadBtn" style="margin-top:8px">Upload CSV sendiri</button>
   <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain">
   <div class="sec">Install app</div>
   <button class="blk" id="installBtn">Install kat home screen</button>
@@ -546,7 +553,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <div class="sec">Sesi</div>
   <button class="blk danger" id="resetBtn">Reset sesi</button>
-  <div class="ver">Backtest Gold v16.1</div>
+  <div class="ver">Backtest Gold v17</div>
   <p class="note">MT4: F2 → pilih symbol &amp; TF → Export. Contoh: <span class="num">2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234</span>. MT5 bertab pun boleh. Data &amp; sesi disimpan dalam phone ni — buka balik, sambung tempat sama.</p>
 </section>
 
@@ -574,7 +581,7 @@ const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
 
 for(const k of ['lots','sl','tp','bal','cs','spr','tzo','lmode','lev','comm','so','e1p','e2p']){const v=ls.get(k,null);if(v!=null)$(k).value=v}
 $('autoPause').checked=ls.get('autoPause',true);
-for(const [k,d] of [['sepOn',true],['ema1',false],['ema2',false],['vibOn',true],['sltpOn',true]])$(k).checked=ls.get(k,d);
+for(const [k,d] of [['sepOn',true],['ema1',false],['ema2',false],['vibOn',true],['sltpOn',true],['feedOn',true],['newsOn',true]])$(k).checked=ls.get(k,d);
 
 /* ---------- state ---------- */
 let raw=[],rep=null,baseTf=15,bars=[],idx=0,timer=null,open=[],pend=[],closed=[],seq=0,lines={},symbol='',isSample=false,dirty=0;
@@ -683,7 +690,7 @@ const plOf=(p,price,lots)=>(price-p.entry)*(p.side==='BUY'?1:-1)*(lots==null?p.l
 
 let lastPx=null;
 function showPrice(){const b=cur();if(!b)return;const pe=$('px');if(lastPx!=null&&b.close!==lastPx){pe.classList.remove('fu','fd');void pe.offsetWidth;pe.classList.add(b.close>lastPx?'fu':'fd')}lastPx=b.close;pe.textContent=fmt(b.close);
-  const d=new Date(b.time*1000);$('pt').textContent=`${DOW[d.getUTCDay()]} ${fmtT(b.time)} · ${idx+1}/${bars.length}`;$('bidLbl').textContent=fmt(bid(b));$('askLbl').textContent=fmt(ask(b));renderBeza()}
+  const d=new Date(b.time*1000);$('pt').textContent=`${DOW[d.getUTCDay()]} ${fmtT(b.time)} · ${idx+1}/${bars.length}`;$('bidLbl').textContent=fmt(bid(b));$('askLbl').textContent=fmt(ask(b));renderBeza();renderNextNews()}
 
 /* ---------- lines & markers ---------- */
 function clearLines(id){(lines[id]||[]).forEach(l=>{try{series.removePriceLine(l)}catch(e){}});delete lines[id]}
@@ -1035,14 +1042,14 @@ function drawSep(){
   const W=sepC.clientWidth,H=sepC.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
   if(sepC.width!==Math.round(W*dpr)||sepC.height!==Math.round(H*dpr)){sepC.width=Math.round(W*dpr);sepC.height=Math.round(H*dpr)}
   sctx.setTransform(dpr,0,0,dpr,0,0);sctx.clearRect(0,0,W,H);
-  if(!$('sepOn').checked||bars.length<2)return;
+  if(bars.length<2)return;
   const ts=chart.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;
   let pw=W;try{pw=W-chart.priceScale('right').width()}catch(e){}
   let ph=H;try{ph=H-ts.height()}catch(e){}
   const a=Math.max(1,Math.floor(lr.from)),z=Math.min(idx,Math.ceil(lr.to));
   const dk=t=>Math.floor(t/86400);let lastLbl=-1e9;
   sctx.font='600 11px Archivo, system-ui, sans-serif';sctx.textBaseline='middle';
-  for(let i=a;i<=z;i++){
+  if($('sepOn').checked)for(let i=a;i<=z;i++){
     const t0=bars[i-1].time,t1=bars[i].time;if(dk(t0)===dk(t1))continue;
     const x0=ts.logicalToCoordinate(i-1),x1=ts.logicalToCoordinate(i);if(x0==null||x1==null)continue;
     const x=Math.round((x0+x1)/2)+.5;if(x<0||x>pw)continue;
@@ -1052,7 +1059,8 @@ function drawSep(){
     if(x-lastLbl>62&&x+4<pw-10){const lbl=`${DOW[d.getUTCDay()]} ${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}`;
       const tw=sctx.measureText(lbl).width+10,y=ph-14,lx=Math.min(x+4,pw-tw-2);
       sctx.fillStyle=wk?'#d9aa3c':'rgba(30,26,18,.92)';sctx.beginPath();sctx.roundRect?sctx.roundRect(lx,y-9,tw,18,9):sctx.rect(lx,y-9,tw,18);sctx.fill();
-      sctx.fillStyle=wk?'#14110a':'#e9c46a';sctx.fillText(lbl,lx+5,y);lastLbl=x}}}
+      sctx.fillStyle=wk?'#14110a':'#e9c46a';sctx.fillText(lbl,lx+5,y);lastLbl=x}}
+  drawNews(ts,pw,ph,a,z)}
 chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);
 const sepRO=new ResizeObserver(reqSep);sepRO.observe(sepC);
 $('sepOn').addEventListener('change',()=>{ls.set('sepOn',$('sepOn').checked);reqSep()});
@@ -1197,6 +1205,75 @@ chartEl.addEventListener('pointercancel',dragEnd,{capture:true});
 $('helloUp').onclick=()=>$('file').click();
 $('helloSkip').onclick=()=>{ls.set('helloSkip',true);$('hello').hidden=true};
 
+
+/* ---------- GoldFeed: data auto dari laptop + berita USD ---------- */
+const FEED_BASE=ls.get('feedBase','https://raw.githubusercontent.com/hamzahkojai/Backtest/data/');
+const FEED_SYM='GoldFeed M15';
+let news=[],newsTxt='',feedBusy=false;
+function parseNews(txt){const out=[];
+  for(const line of txt.split(/\r?\n/)){const m=line.match(/^(\d{4})\.(\d\d)\.(\d\d) (\d\d):(\d\d),(\w+),(\w+),"([^"]*)",([^,]*),([^,]*),([^,]*)\s*$/);if(!m)continue;
+    out.push({t:Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])/1000,cur:m[6],imp:m[7],ev:m[8],act:m[9],fc:m[10],prev:m[11]})}
+  out.sort((x,y)=>x.t-y.t);return out}
+function newsLB(t){let lo=0,hi=news.length;while(lo<hi){const m=(lo+hi)>>1;if(news[m].t<t)lo=m+1;else hi=m}return lo}
+const NEWS_SHORT=[[/non-?farm payrolls/i,'NFP'],[/fed interest rate|fomc rate|federal funds/i,'FOMC'],[/fomc (meeting )?minutes/i,'FOMC Minutes'],[/consumer price index|\bcpi\b/i,'CPI'],[/producer price index|\bppi\b/i,'PPI'],
+  [/gross domestic product|\bgdp\b/i,'GDP'],[/unemployment rate/i,'Unemployment'],[/initial jobless/i,'Jobless Claims'],[/retail sales/i,'Retail Sales'],[/ism (manufacturing|non-manufacturing|services)/i,m=>'ISM '+(/manuf/i.test(m)?'Mfg':'Svc')],
+  [/pce/i,'PCE'],[/adp/i,'ADP'],[/powell|fed chair/i,'Powell'],[/jolts/i,'JOLTS'],[/average hourly earnings/i,'AHE']];
+function shortNews(ev){for(const [re,v] of NEWS_SHORT){const m=ev.match(re);if(m)return typeof v==='function'?v(m[0]):v}return ev.length>16?ev.slice(0,15)+'…':ev}
+function drawNews(ts,pw,ph,a,z){
+  if(!news.length||!$('newsOn').checked)return;
+  const off=num('tzo')*3600,tf=(+$('tf').value||baseTf)*60,s0=bars[a].time-off,s1=bars[z].time+tf-off;
+  let lastX=-1e9;sctx.save();sctx.font='700 10px system-ui, sans-serif';sctx.textBaseline='middle';
+  for(let i=newsLB(s0);i<news.length&&news[i].t<s1;i++){const n=news[i],bt=Math.floor((n.t+off)/tf)*tf,x0=ts.timeToCoordinate(bt);if(x0==null)continue;const x=Math.round(x0)+.5;if(x<0||x>pw)continue;
+    const hi=n.imp==='HIGH';sctx.strokeStyle=hi?'rgba(255,140,60,.7)':'rgba(255,200,120,.45)';sctx.lineWidth=1;sctx.setLineDash([2,3]);
+    sctx.beginPath();sctx.moveTo(x,0);sctx.lineTo(x,ph-50);sctx.stroke();sctx.setLineDash([]);
+    sctx.fillStyle=hi?'#ff8c3c':'#ffc878';sctx.beginPath();sctx.moveTo(x-5,ph-42);sctx.lineTo(x+5,ph-42);sctx.lineTo(x,ph-50);sctx.closePath();sctx.fill();
+    if(x-lastX>46){const lbl=shortNews(n.ev),tw=sctx.measureText(lbl).width+8,lx=Math.max(2,Math.min(x-tw/2,pw-tw-2));
+      sctx.fillStyle='rgba(40,20,8,.88)';sctx.beginPath();sctx.roundRect?sctx.roundRect(lx,ph-40,tw,14,7):sctx.rect(lx,ph-40,tw,14);sctx.fill();
+      sctx.fillStyle='#ffd2b0';sctx.fillText(lbl,lx+4,ph-33);lastX=x}}
+  sctx.restore()}
+let nextNewsItem=null;
+function renderNextNews(){const el=$('newsTag');if(!news.length||!$('newsOn').checked||!bars.length){if(!el.hidden){el.hidden=true;newsTxt=''}return}
+  const off=num('tzo')*3600,tf=(+$('tf').value||baseTf)*60,b=cur(),st=b.time-off,end=st+tf;
+  let i=newsLB(st),n=news[i],t='',now=false;
+  if(n&&n.t<end){now=true;t=`Berita SEKARANG · ${shortNews(n.ev)}`}
+  else{if(n&&n.t<end+86400){const d=n.t-end,h=Math.floor(d/3600),mi=Math.round(d%3600/60);const tm=new Date((n.t+off)*1000).toISOString().slice(11,16);
+      t=`Berita ${tm} · ${shortNews(n.ev)} · ${d<=0?'candle seterusnya':(h?h+'j ':'')+mi+'m'}`}else n=null}
+  nextNewsItem=n;
+  if(t!==newsTxt){newsTxt=t;el.hidden=!t;el.textContent=t;el.classList.toggle('now',now)}}
+$('newsTag').onclick=()=>{const n=nextNewsItem;if(!n)return;const b=cur(),off=num('tzo')*3600,passed=n.t<=b.time-off;
+  toast(`${n.ev} · forecast ${n.fc||'—'} · previous ${n.prev||'—'}${passed?' · actual '+(n.act||'—'):''}`)};
+$('newsOn').addEventListener('change',()=>{ls.set('newsOn',$('newsOn').checked);newsTxt='';renderNextNews();reqSep()});
+$('feedOn').addEventListener('change',()=>ls.set('feedOn',$('feedOn').checked));
+
+function feedStatus(t){$('feedStatus').textContent=t}
+async function fetchText(name,gz){const r=await fetch(FEED_BASE+name+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status===404?'404':'HTTP '+r.status);
+  if(!gz)return r.text();if(!('DecompressionStream' in window))throw new Error('Chrome lama — tak boleh buka .gz');
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()}
+const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));return m<60?m+' min lepas':m<1440?Math.floor(m/60)+' jam lepas':Math.floor(m/1440)+' hari lepas'};
+async function syncFeed(manual){
+  if(feedBusy)return;
+  if(!manual&&!isSample&&bars.length&&symbol!==FEED_SYM){feedStatus('Kau tengah guna CSV sendiri. Tekan butang atas untuk tukar ke data GoldFeed.');return}
+  if(open.length||pend.length){feedStatus('Ada posisi terbuka — data GoldFeed akan dimuat lepas semua posisi ditutup.');if(manual)toast('Close posisi & batal pending dulu');return}
+  feedBusy=true;feedStatus('Semak data GoldFeed…');
+  try{
+    const m=JSON.parse(await fetchText('meta.json',false)),prev=ls.get('feedMeta',null);
+    if(!manual&&prev&&prev.uploaded_at===m.uploaded_at&&symbol===FEED_SYM){feedStatus(`Data terkini ✓ · dihantar ${ago(m.uploaded_at)} · candle akhir ${m.last_bar||'—'}`);return}
+    feedStatus('Muat turun data GoldFeed…');
+    const [txt,ntxt]=await Promise.all([fetchText(m.ohlc||'GOLDmicro_M15_ohlc.csv.gz',true),fetchText(m.news||'GOLDmicro_news.csv.gz',true).catch(()=>'')]);
+    const {bars:a,rep:R}=parse(txt);if(a.length<20)throw new Error('data kosong');
+    if(ntxt){news=parseNews(ntxt);idb('readwrite',st=>st.put(news,'news')).catch(()=>{})}
+    persist();const s=ls.get('sess',null),keep=s&&s.symbol===FEED_SYM?s:null;
+    useData(a,R,FEED_SYM,false,keep);
+    idb('readwrite',st=>st.put({symbol:FEED_SYM,raw:a,rep:R},'data')).catch(()=>{});
+    ls.set('feedMeta',m);save();newsTxt='';renderNextNews();reqSep();
+    feedStatus(`Data terkini ✓ · ${a.length.toLocaleString()} candle · ${news.length.toLocaleString()} berita · dihantar ${ago(m.uploaded_at)}`);
+    toast(keep?'Data GoldFeed dikemaskini — sesi disambung':`Data GoldFeed dimuat: ${a.length.toLocaleString()} candle`)}
+  catch(e){const msg=String(e&&e.message||e);
+    feedStatus(msg==='404'?'Belum ada data dari laptop. Pasang GoldFeedSync kat laptop dulu.':navigator.onLine===false?'Offline — guna data yang dah disimpan.':'Gagal muat GoldFeed: '+msg);
+    if(manual)toast(msg==='404'?'Belum ada data GoldFeed dalam repo':'Gagal muat data GoldFeed')}
+  finally{feedBusy=false}}
+$('feedBtn').onclick=()=>syncFeed(true);
+
 /* ---------- app shell ---------- */
 const tabsEl=$('tabs');const setTabsH=()=>root.style.setProperty('--tabsH',tabsEl.offsetHeight+'px');setTabsH();const tabRO=new ResizeObserver(setTabsH);tabRO.observe(tabsEl);
 let curSheet=null;
@@ -1273,7 +1350,9 @@ if(!ls.get('setupDone',false))setTimeout(()=>openSheet('sAcct'),600);
 if($('lmode').value==='risk')$('lotLbl').textContent='Risk %';
 idb('readonly',st=>st.get('data')).then(d=>{
   if(d&&d.raw&&d.raw.length>=20){const s=ls.get('sess',null);useData(d.raw,d.rep,d.symbol,false,s&&s.symbol===d.symbol?s:null);if(s&&s.symbol===d.symbol)toast('Sesi lepas disambung')}
-  else throw 0}).catch(()=>{const a=sample();useData(a,{lines:a.length,header:0,bad:0,badSample:[],fixed:0,dup:0,unsorted:0,parsed:a.length},'SAMPLE XAUUSD',true,null)});
+  else throw 0}).catch(()=>{const a=sample();useData(a,{lines:a.length,header:0,bad:0,badSample:[],fixed:0,dup:0,unsorted:0,parsed:a.length},'SAMPLE XAUUSD',true,null)})
+  .then(()=>idb('readonly',st=>st.get('news'))).then(n=>{if(Array.isArray(n)&&n.length){news=n;newsTxt='';renderNextNews();reqSep()}}).catch(()=>{})
+  .finally(()=>{if($('feedOn').checked)setTimeout(()=>syncFeed(false),400)});
 }
 </script>
 </body>
